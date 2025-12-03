@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>STERLA - HOMEPAGE FIXED</title>
+<style>
+:root{
+--black:#0b0b0d; --card:#111216; --light-blue:#84d2ff; --light-purple:#c2b3ff;
+--muted:#9aa0b4; --white:#ffffff; --success:#3cd48b; --danger:#e55a5a;
+}
+*{box-sizing:border-box;font-family:Inter,Poppins,sans-serif;}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b0b0d 0%,#0f1724 100%);color:var(--white);}
+#appPage{height:100vh;display:flex;overflow:hidden}
+#sidebar{width:260px;background:linear-gradient(180deg,#071028,#0b1633);padding:28px;color:var(--white);border-right:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:14px;flex-shrink:0}
+.brand{font-size:28px;font-weight:800;color:var(--light-purple);letter-spacing:1px}
+.nav-btn{background:transparent;border:none;color:var(--muted);padding:12px 14px;text-align:left;border-radius:10px;cursor:pointer;font-weight:700;width:100%;margin:0}
+.nav-btn.active, .nav-btn:hover{background:rgba(255,255,255,0.02);color:var(--white);box-shadow:0 6px 20px rgba(124,107,255,0.08)}
+#main{flex:1;overflow:auto;padding:30px;background:linear-gradient(180deg,#0b0f1a 0%,#0b1220 30%);display:flex;flex-direction:column}
+#welcomeBox{background:linear-gradient(180deg,#071028,#0b1430);border-radius:16px;padding:26px;color:var(--white);display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-shrink:0}
+#welcomeBox h2{color:var(--light-blue);font-size:22px;margin:0}
+#welcomeBox p{margin:0;color:var(--muted)}
+.subject-grid{display:flex;flex-wrap:wrap;gap:18px}
+.subject-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:20px;border-radius:14px;width:200px;cursor:pointer;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.02);font-weight:800;color:var(--light-blue);text-align:center;transition:all 0.3s}
+.subject-card:hover{transform:translateY(-6px);box-shadow:0 18px 50px rgba(6,10,40,0.8)}
+.page{display:none;flex:1}
+.page.active{display:flex;flex-direction:column}
+.output-box{background:linear-gradient(180deg,#061022,#081428);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02);color:var(--white);flex:1}
+.flow-controls{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.flow-controls select,.flow-controls button{padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:var(--white);font-weight:600}
+.flow-controls button{background:linear-gradient(90deg,var(--light-blue),var(--light-purple));border:none;cursor:pointer}
+.flow-controls button:hover,.flow-controls button:active{transform:translateY(-2px)}
+.flow-node{fill:#071f35;stroke:var(--light-blue);stroke-width:3px;rx:12;ry:12;cursor:pointer;transition:all 0.3s}
+.flow-node:hover{fill:#0a2a4a;stroke:var(--light-purple);stroke-width:4px;transform:translateY(-2px)}
+.flow-text{fill:var(--white);font-family:Inter,sans-serif;font-weight:600;font-size:14px;text-anchor:middle;pointer-events:none}
+.flow-line{stroke:var(--light-purple);stroke-width:3px;stroke-linecap:round;fill:none;filter:drop-shadow(0 2px 4px rgba(132,210,255,0.3))}
+.quiz-btn{margin:8px;padding:12px 20px;border-radius:8px;border:1px solid var(--light-blue);background:transparent;color:var(--light-blue);cursor:pointer;font-weight:600}
+.quiz-btn:hover{background:var(--light-blue);color:#001}
+.quiz-btn.correct{background:var(--success);color:#000}
+.quiz-btn.wrong{background:var(--danger);color:#fff}
+#chatBox{background:#061025;padding:12px;border-radius:12px;min-height:360px;max-height:520px;overflow:auto;border:1px solid rgba(255,255,255,0.02);flex:1}
+.chat-input{margin-top:12px;display:flex;gap:12px}
+.chat-input input{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff}
+.chat-input button{padding:10px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--light-blue),var(--light-purple));color:#001;font-weight:800}
+.btn{width:200px;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--light-blue),var(--light-purple));color:#001;cursor:pointer;font-weight:700;margin-top:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;padding:10px 18px;border-radius:999px;font-weight:700;z-index:1000}
+.toast.success{background:var(--success);color:#000}
+.toast.error{background:var(--danger);color:#fff}
+@media (max-width:900px){#sidebar{display:none}#main{padding:18px}}
+</style>
+</head>
+<body>
+
+<div id="appPage">
+<aside id="sidebar">
+<div class="brand">STERLA</div>
+<button class="nav-btn active" data-page="homePage" onclick="navigate(event)">🏠 Home</button>
+<button class="nav-btn" data-page="subjectsPage" onclick="navigate(event)">📚 Subjects</button>
+<button class="nav-btn" data-page="topicPage" onclick="navigate(event)">📖 Topics</button>
+<button class="nav-btn" data-page="mindmapPage" onclick="navigate(event)">📊 Flowchart</button>
+<button class="nav-btn" data-page="quizPage" onclick="navigate(event)">❓ Quiz</button>
+<button class="nav-btn" data-page="wsPage" onclick="navigate(event)">📝 Worksheet</button>
+<button class="nav-btn" data-page="aiChatPage" onclick="navigate(event)">💬 AI Chat</button>
+<div style="flex:1"></div>
+</aside>
+
+<main id="main">
+<section id="homePage" class="page active">
+<div id="welcomeBox">
+<div>
+<h2>Welcome to STERLA</h2>
+<p>Your AI learning companion</p>
+</div>
+<div style="text-align:right;color:var(--muted)">
+<div id="welcomeUser">Student</div>
+</div>
+</div>
+<h3 style="color:var(--light-blue);margin:8px 0 20px 0">Quick Subjects</h3>
+<div class="subject-grid" id="subjectsQuick"></div>
+</section>
+
+<section id="subjectsPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">All Subjects</h3>
+<div class="subject-grid" id="subjectsList"></div>
+</section>
+
+<section id="topicPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">Topics</h3>
+<div class="subject-grid" id="topicsList"></div>
+</section>
+
+<section id="mindmapPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">Flowchart Generator</h3>
+<div class="flow-controls">
+<label style="color:var(--light-blue);font-weight:600;margin-right:8px;">Select Topic:</label>
+<select id="flowTopicSelect">
+<option value="">Choose a subject first...</option>
+</select>
+<button onclick="generateFlowchart()">Generate Flowchart</button>
+</div>
+<div id="flowchartStatus" style="color:var(--light-purple);margin-bottom:15px;font-weight:600"></div>
+<div id="flowchartContainer" style="background:linear-gradient(180deg,#071427,#02101a);border-radius:14px;padding:20px;overflow:auto;border:1px solid rgba(255,255,255,0.03);flex:1;">
+<svg id="flowSvg" width="100%" height="500"></svg>
+</div>
+</section>
+
+<section id="quizPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">Quiz</h3>
+<div id="quizStatus" style="color:var(--light-purple);margin-bottom:15px;font-weight:600"></div>
+<div id="quizOutput" class="output-box"></div>
+<button class="btn" onclick="loadQuiz()">Reload Quiz</button>
+</section>
+
+<section id="wsPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">Worksheet</h3>
+<div id="wsStatus" style="color:var(--light-purple);margin-bottom:15px;font-weight:600"></div>
+<div id="wsOutput" class="output-box"></div>
+<button class="btn" onclick="loadWorksheet()">Reload Worksheet</button>
+</section>
+
+<section id="aiChatPage" class="page">
+<h3 style="color:var(--light-blue);margin-bottom:20px">AI Chat</h3>
+<div id="chatBox"></div>
+<div class="chat-input">
+<input type="text" id="chatInput" placeholder="Ask a question about your subject..." />
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+// GLOBAL STATE
+let userName = 'Student', userRole = 'Student';
+let selectedSubject = null, chosenTopic = null;
+
+// DATA
+const subjects = ["Grammar","Formal Letter","Speech","Prose","Algebra","Linear Equations","Mensuration","Sound","Electricity","HTML","AI Basics"];
+const subjectTopics = {
+"Grammar": ["Grammar"], "Formal Letter": ["Formal Letter"], "Speech": ["Speech"], "Prose": ["Prose"],
+"Algebra": ["Algebra"], "Linear Equations": ["Linear Equations"], "Mensuration": ["Mensuration"],
+"Sound": ["Sound"], "Electricity": ["Electricity"], "HTML": ["HTML"], "AI Basics": ["AI Basics"]
+};
+
+const flowchartBank = {
+"Grammar":["Parts of Speech","Sentence Structure","Tenses","Punctuation","Usage Rules"],
+"Algebra":["Expressions","Equations","Formulas","Solve for Unknowns","Linear & Quadratic"],
+"HTML":["Tags","Attributes","Headings","Paragraphs","Links & Images"],
+"Electricity":["Electric Charge","Ohm's Law","Circuits","Series & Parallel","Safety Devices"]
+};
+
+const quizBank = {
+"Grammar":[{"q":"Which is a noun?","options":["run","dog","quickly","beautiful"],"answer":"dog"},{"q":"What is an adjective?","options":["A describing word","A doing word","A place","A person"],"answer":"A describing word"}],
+"Algebra":[{"q":"Solve x + 5 = 12","options":["x=7","x=17","x=5","x=12"],"answer":"x=7"},{"q":"Simplify 2x + 3x","options":["5x","6x","x","2x"],"answer":"5x"}],
+"HTML":[{"q":"HTML stands for?","options":["HyperText Markup Language","HighText Modern Language","Hyper Tool Markup Language","None"],"answer":"HyperText Markup Language"},{"q":"Paragraph tag?","options":["<p>","<h1>","<img>","<a>"],"answer":"<p>"}],
+"Electricity":[{"q":"Ohm's law?","options":["V=IR","V+IR","VI=R","None"],"answer":"V=IR"}]
+};
+
+const wsBank = {
+"Grammar":["1. Write 5 nouns","2. Write 5 verbs","3. Make 3 sentences","4. Identify parts of speech","5. Practice tenses"],
+"Algebra":["1. Solve 5 equations","2. Simplify 3 expressions","3. Graph y=2x+1","4. Factor x²+5x+6","5. Word problems"],
+"HTML":["1. Create HTML page","2. Add 3 headings","3. Insert image","4. Make a link","5. Create list"],
+"Electricity":["1. Draw circuit","2. Calculate V=IR","3. Series vs parallel","4. Safety rules","5. Ohm's law problems"]
+};
+
+// INIT - RUN IMMEDIATELY
+function initApp() {
+  document.getElementById('welcomeUser').textContent = userName;
+  loadSubjects();
+  showToast('Welcome to STERLA! 🚀', 'success');
+}
+
+// RUN ON LOAD
+initApp();
+
+function navigate(e){
+  document.querySelectorAll('.nav-btn').forEach(btn=>btn.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  const pageId = e.currentTarget.dataset.page;
+  document.querySelectorAll('.page').forEach(page=>page.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  
+  if(pageId === 'subjectsPage') loadSubjects();
+  if(pageId === 'topicPage' && selectedSubject) renderTopics();
+  if(pageId === 'mindmapPage') updateFlowchartTopics();
+  if(pageId === 'quizPage') loadQuiz();
+  if(pageId === 'wsPage') loadWorksheet();
+}
+
+function loadSubjects(){
+  const quick = document.getElementById('subjectsQuick');
+  const list = document.getElementById('subjectsList');
+  quick.innerHTML = ''; list.innerHTML = '';
+  
+  subjects.forEach(subject => {
+    if(subjectTopics[subject]){
+      const btnQuick = document.createElement('button');
+      btnQuick.className = 'subject-card';
+      btnQuick.textContent = subject;
+      btnQuick.onclick = () => selectSubject(subject);
+      quick.appendChild(btnQuick);
+      
+      const btnList = document.createElement('button');
+      btnList.className = 'subject-card';
+      btnList.textContent = subject;
+      btnList.onclick = () => selectSubject(subject);
+      list.appendChild(btnList);
+    }
+  });
+}
+
+function selectSubject(subject){
+  selectedSubject = subject;
+  chosenTopic = subjectTopics[subject][0];
+  navigate({currentTarget: {dataset: {page: 'topicPage'}}});
+  updateFlowchartTopics();
+  showToast(`Selected: ${subject}`, 'success');
+}
+
+function renderTopics(){
+  const container = document.getElementById('topicsList');
+  container.innerHTML = '';
+  if(!selectedSubject) return;
+  subjectTopics[selectedSubject].forEach(topic => {
+    const btn = document.createElement('button');
+    btn.className = 'subject-card';
+    btn.textContent = topic;
+    btn.onclick = () => {
+      chosenTopic = topic;
+      showToast(`Topic: ${topic}`, 'success');
+      updateFlowchartTopics();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function updateFlowchartTopics(){
+  const select = document.getElementById('flowTopicSelect');
+  if(!selectedSubject){
+    select.innerHTML = '<option value="">Choose subject first</option>';
+    return;
+  }
+  select.innerHTML = '<option value="">Select topic...</option>' + 
+    subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+
+function generateFlowchart(){
+  const topic = document.getElementById('flowTopicSelect').value;
+  const statusEl = document.getElementById('flowchartStatus');
+  const svg = document.getElementById('flowSvg');
+  
+  if(!topic || !flowchartBank[topic]){
+    statusEl.textContent = '⚠️ Select Grammar/Algebra/HTML/Electricity';
+    return;
+  }
+  
+  svg.innerHTML = '';
+  const data = flowchartBank[topic];
+  const width = 900, height = 500;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  
+  const nodeWidth = 180, nodeHeight = 60, startY = 60, vGap = 85;
+  data.forEach((text, i) => {
+    const x = (width - nodeWidth) / 2;
+    const y = startY + i * vGap;
+    
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    node.setAttribute('x', x); node.setAttribute('y', y);
+    node.setAttribute('width', nodeWidth); node.setAttribute('height', nodeHeight);
+    node.setAttribute('rx', '12'); node.setAttribute('ry', '12');
+    node.setAttribute('class', 'flow-node');
+    svg.appendChild(node);
+    
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', x + nodeWidth/2);
+    txt.setAttribute('y', y + nodeHeight/2 + 6);
+    txt.setAttribute('class', 'flow-text');
+    txt.textContent = text;
+    txt.setAttribute('text-anchor', 'middle');
+    svg.appendChild(txt);
+    
+    if(i < data.length - 1){
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x + nodeWidth/2);
+      line.setAttribute('y1', y + nodeHeight);
+      line.setAttribute('x2', x + nodeWidth/2);
+      line.setAttribute('y2', y + nodeHeight + vGap - 45);
+      line.setAttribute('class', 'flow-line');
+      svg.appendChild(line);
+    }
+  });
+  statusEl.textContent = `✅ Flowchart: ${topic}`;
+  showToast('Flowchart generated! ✨', 'success');
+}
+
+function loadQuiz(){
+  const statusEl = document.getElementById('quizStatus');
+  const outputEl = document.getElementById('quizOutput');
+  if(!chosenTopic || !quizBank[chosenTopic]){
+    statusEl.textContent = '⚠️ Select Grammar/Algebra/HTML/Electricity first';
+    return;
+  }
+  statusEl.textContent = `📝 Quiz: ${chosenTopic}`;
+  let html = '';
+  quizBank[chosenTopic].forEach((q, idx) => {
+    html += `<div style="margin-bottom:25px;padding:20px;background:rgba(255,255,255,0.05);border-radius:12px;">
+      <p style="font-weight:600;margin-bottom:15px;color:var(--light-blue);">Q${idx+1}: ${q.q}</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">`;
+    q.options.forEach(option => {
+      html += `<button class="quiz-btn" onclick="checkAnswer(${idx}, '${option.replace(/'/g, "\\'")}', this)">${option}</button>`;
+    });
+    html += '</div></div>';
+  });
+  outputEl.innerHTML = html;
+}
+
+function checkAnswer(qIndex, selected, btn){
+  const questions = quizBank[chosenTopic];
+  const correct = questions[qIndex].answer;
+  if(selected === correct){
+    btn.classList.add('correct');
+    btn.innerHTML += ' ✅';
+    showToast('Correct! 🎉', 'success');
+  } else {
+    btn.classList.add('wrong');
+    btn.innerHTML += ' ❌';
+    showToast(`Correct: ${correct}`, 'error');
+  }
+  btn.style.pointerEvents = 'none';
+}
+
+function loadWorksheet(){
+  const statusEl = document.getElementById('wsStatus');
+  const outputEl = document.getElementById('wsOutput');
+  if(!chosenTopic || !wsBank[chosenTopic]){
+    statusEl.textContent = '⚠️ Select Grammar/Algebra/HTML/Electricity first';
+    return;
+  }
+  statusEl.textContent = `📋 Worksheet: ${chosenTopic}`;
+  const tasks = wsBank[chosenTopic];
+  let html = '<ol style="margin:0;padding-left:25px;">';
+  tasks.forEach(task => {
+    html += `<li style="margin-bottom:18px;font-size:16px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;border-left:4px solid var(--light-purple);">${task}</li>`;
+  });
+  html += '</ol>';
+  outputEl.innerHTML = html;
+}
+
+function sendMessage(){
+  showToast('AI Chat coming soon! 💬', 'success');
+}
+
+function showToast(msg, type='success'){
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+</script>
+</body>
+</html>
